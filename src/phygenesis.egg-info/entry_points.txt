@@ -1,0 +1,2 @@
+[console_scripts]
+phygenesis-scene = phygenesis.cli:main
