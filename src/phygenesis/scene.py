@@ -15,6 +15,7 @@ from .config import PhysicsConfig, PushAction, SimulationConfig
 @dataclass
 class SceneHandles:
     scene: Any
+    ground: Any
     object: Any
     pusher: Any
     camera: Any | None = None
@@ -81,7 +82,7 @@ def build_scene(
         show_viewer=use_native_viewer,
     )
 
-    scene.add_entity(
+    ground = scene.add_entity(
         morph=gs.morphs.Plane(),
         material=gs.materials.Rigid(friction=physics.ground_friction),
         surface=gs.surfaces.Default(color=(0.72, 0.72, 0.75, 1.0)),
@@ -152,20 +153,47 @@ def build_scene(
 
     return SceneHandles(
         scene=scene,
+        ground=ground,
         object=pushed_object,
         pusher=pusher,
         camera=camera,
     )
 
 
-def run_rollout(
+def run_rollout_on_scene(
+    handles: SceneHandles,
     physics: PhysicsConfig,
     action: PushAction,
     simulation: SimulationConfig,
+    *,
+    reset: bool = True,
 ) -> list[dict[str, float | str]]:
-    """Execute one push and return a trajectory suitable for later optimization."""
+    """Execute one push on an existing scene and return its trajectory."""
 
-    handles = build_scene(physics, action, simulation)
+    physics.validate()
+    action.validate(physics)
+    simulation.validate()
+
+    if reset:
+        handles.scene.reset()
+
+    handles.ground.set_friction(physics.ground_friction)
+    handles.object.set_friction(physics.object_friction)
+    handles.object.set_mass(physics.object_mass)
+    handles.pusher.set_friction(physics.pusher_friction)
+
+    pusher_xy = action.initial_pusher_xy(physics)
+    handles.pusher.set_pos(
+        np.array(
+            [
+                float(pusher_xy[0]),
+                float(pusher_xy[1]),
+                0.5 * physics.pusher_height,
+            ],
+            dtype=np.float32,
+        )
+    )
+
     direction = action.direction
     push_velocity = np.array(
         [
@@ -238,6 +266,23 @@ def run_rollout(
             cv2.destroyAllWindows()
 
     return records
+
+
+def run_rollout(
+    physics: PhysicsConfig,
+    action: PushAction,
+    simulation: SimulationConfig,
+) -> list[dict[str, float | str]]:
+    """Build a scene, execute one push, and return its trajectory."""
+
+    handles = build_scene(physics, action, simulation)
+    return run_rollout_on_scene(
+        handles,
+        physics,
+        action,
+        simulation,
+        reset=False,
+    )
 
 
 def save_trajectory(

@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser.add_argument("--mass", type=float, default=0.5)
     parser.add_argument("--object-friction", type=float, default=0.45)
-    parser.add_argument("--ground-friction", type=float, default=0.55)
+    parser.add_argument("--ground-friction", type=float, default=0.01)
     parser.add_argument("--pusher-friction", type=float, default=0.15)
 
     parser.add_argument("--contact-offset", type=float, default=0.0)

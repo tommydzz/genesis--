@@ -1,2 +1,3 @@
 [console_scripts]
+phygenesis-experiment = phygenesis.experiment_cli:main
 phygenesis-scene = phygenesis.cli:main

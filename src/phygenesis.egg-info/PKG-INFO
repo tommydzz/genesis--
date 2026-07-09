@@ -20,6 +20,8 @@ Requires-Dist: numpy>=1.26.4
 - 完整的方块与推杆位姿轨迹 CSV
 - CPU/GPU、无界面/可视化运行入口
 
+为兼容 Windows 上 Genesis 1.2 交互式 viewer 的 OpenGL/JIT 崩溃，Windows 会自动使用 Genesis Rasterizer 离屏渲染，并通过 OpenCV 窗口显示。物理仿真仍在 Genesis GPU 后端运行。
+
 ## 安装
 
 在 PowerShell 中运行：
@@ -52,6 +54,8 @@ GPU 安装脚本使用 `.downloads/` 保存 wheel，显示百分比进度并支�
 ```powershell
 phygenesis-scene --viewer
 ```
+
+viewer 默认按仿真时间播放，rollout 完成后保持窗口。在 Windows 预览窗口中按任意键关闭。若只想快速跑完并自动退出，可使用 `--fast-viewer --no-hold`。
 
 无界面快速测试：
 

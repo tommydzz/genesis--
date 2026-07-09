@@ -81,4 +81,50 @@ phygenesis-scene `
 
 ## 后续接口
 
-训练阶段只需反复构造 `PhysicsConfig` 与 `PushAction`，调用 `run_rollout()`，再根据返回的轨迹计算损失。当前代码刻意没有把搜索器耦合进环境。
+训练阶段通过构造 `PhysicsConfig` 与 `PushAction`，调用可复用场景上的 `run_rollout_on_scene()` 获取轨迹。CEM 搜索器与 Genesis 环境保持模块化，后续可独立替换成梯度优化器。
+
+## 目标轨迹与 CEM 实验
+
+运行默认的 A/B/C 对比：
+
+```powershell
+phygenesis-experiment
+```
+
+默认实验会：
+
+1. 用隐藏的质量、摩擦和推动作生成目标轨迹。
+2. 运行 A：只根据目标方向直接推。
+3. 运行 B：固定名义物理参数，只用 CEM 搜索推点、方向和距离。
+4. 运行 C：用 CEM 联合搜索质量、摩擦和推动作。
+
+快速检查管线：
+
+```powershell
+phygenesis-experiment `
+  --population 4 `
+  --elite-count 2 `
+  --iterations 1 `
+  --joint-population 4 `
+  --joint-elite-count 2 `
+  --joint-iterations 1 `
+  --dt 0.02 `
+  --warmup 0.04 `
+  --settle 0.10 `
+  --output-dir outputs\experiment_smoke
+```
+
+默认结果写入 `outputs/experiment/`：
+
+- `target.csv`：隐藏参数生成的目标轨迹
+- `baseline_A.csv`：方向基线轨迹
+- `cem_B_action.csv`：只搜索动作的轨迹
+- `cem_C_joint.csv`：联合搜索轨迹
+- `cem_*_history.csv`：每轮 CEM 指标
+- `summary.json`：完整参数与评价指标
+- `trajectory_comparison.svg`：俯视轨迹对比
+- `report.md`：自动实验报告
+
+当前损失为轨迹位置 RMSE、最终位置误差和朝向 RMSE 的加权和，成功阈值为最终位置误差不超过 5 cm。
+
+C 的搜索空间为 5 维，默认使用比 B 更大的种群和迭代数，因此完整实验通常需要约 3-4 分钟。单条轨迹下出现低轨迹误差但质量/摩擦估计错误，表示当前实验存在实际不可辨识性或强参数补偿；这不是对结构不可辨识性的数学证明。

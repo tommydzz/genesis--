@@ -12,7 +12,9 @@ class PhysicsConfig:
 
     object_mass: float = 0.5
     object_friction: float = 0.45
-    ground_friction: float = 0.55
+    # Genesis combines a contact pair using max(friction_a, friction_b).
+    # Keep the plane low so object_friction is the identifiable coefficient.
+    ground_friction: float = 0.01
     pusher_friction: float = 0.15
     pusher_mass: float = 5.0
     object_size: tuple[float, float, float] = (0.16, 0.12, 0.06)
